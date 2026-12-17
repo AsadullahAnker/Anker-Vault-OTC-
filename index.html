@@ -1,917 +1,1294 @@
 <!DOCTYPE html>
 <html lang="id" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Angker Vault OTC — Live Cloud Marketplace & Showcase</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANGKER VAULT OTC — Marketplace & Showcase Akun Game</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            vault: {
+              bg: '#090d0b',
+              card: '#0f1512',
+              border: '#1f2b24',
+              accent: '#10b981',
+              accentHover: '#059669'
             }
+          }
         }
-    </script>
-    <style>
-        body {
-            background-color: #09090b;
-            color: #f4f4f5;
-            overflow-x: hidden;
-        }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #09090b; }
-        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d0b;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom scrollbar untuk estetika dark mode */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d0b; }
+    ::-webkit-scrollbar-thumb { background: #1f2b24; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500 selection:text-zinc-950">
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
-    <!-- ==================== HEADER & NAVIGASI ==================== -->
-    <header class="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-3">
-                <!-- Brand -->
-                <div onclick="switchTab('catalog')" class="flex items-center gap-2.5 cursor-pointer group flex-shrink-0">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center font-black text-zinc-950 shadow-lg shadow-emerald-500/20">
-                        A
-                    </div>
-                    <div>
-                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white leading-none flex items-center gap-1.5">
-                            ANGKER <span class="text-emerald-400">VAULT</span>
-                            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OTC</span>
-                        </h1>
-                        <p class="text-[10px] text-zinc-400 mt-0.5 hidden sm:block">Zero-Admin Cloud Marketplace & Showcase</p>
-                    </div>
-                </div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
 
-                <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-1 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800">
-                    <button onclick="switchTab('catalog')" id="nav-catalog" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-zinc-950 transition flex items-center gap-1.5">
-                        <i data-lucide="store" class="w-3.5 h-3.5"></i> Etalase
-                    </button>
-                    <button onclick="openMyProfile()" id="nav-profile" class="px-3.5 py-2 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition flex items-center gap-1.5">
-                        <i data-lucide="user-circle" class="w-3.5 h-3.5 text-purple-400"></i> Profil & Pamer
-                    </button>
-                    <button onclick="switchTab('sell')" id="nav-sell" class="px-3.5 py-2 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition flex items-center gap-1.5">
-                        <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-emerald-400"></i> + Posting
-                    </button>
-                    <button onclick="switchTab('dm')" id="nav-dm" class="px-3.5 py-2 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition flex items-center gap-1.5">
-                        <i data-lucide="message-square" class="w-3.5 h-3.5 text-sky-400"></i> Inbox DM
-                        <span id="dm-badge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-sky-500 text-zinc-950 font-extrabold">0</span>
-                    </button>
-                </nav>
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-[#090d0b]/90 backdrop-blur-md border-b border-[#1f2b24]">
+    <div class="max-w-6xl mx-auto px-4">
+      <!-- Row 1: Logo & Status -->
+      <div class="flex items-center justify-between h-16">
+        <button onclick="switchTab('etalase')" class="flex items-center gap-2.5 group text-left">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center font-extrabold text-[#090d0b] text-lg shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition">
+            A
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold tracking-tight text-white text-base sm:text-lg">ANGKER <span class="text-emerald-400">VAULT</span></span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OTC</span>
+          </div>
+        </button>
 
-                <!-- User Status Pill -->
-                <button onclick="openProfileModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition flex-shrink-0">
-                    <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" title="Status Cloud"></span>
-                    <span id="header-user-name" class="text-xs font-bold text-white max-w-[110px] truncate">Memuat...</span>
-                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
-                </button>
+        <!-- Status Connection Button -->
+        <button id="status-btn" onclick="openStatusModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0f1512] border border-[#1f2b24] hover:border-emerald-500/50 transition text-xs font-medium">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="status-text" class="text-amber-300">Offline Mode</span>
+          <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+      </div>
+
+      <!-- Row 2: 4 Tab Navigasi Utama -->
+      <nav class="grid grid-cols-4 border-t border-[#1f2b24]/60 -mx-4 px-2 sm:mx-0 sm:px-0">
+        <button data-tab="etalase" onclick="switchTab('etalase')" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 text-xs font-semibold border-b-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Etalase</span>
+        </button>
+        <button data-tab="profil" onclick="switchTab('profil')" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 text-xs font-semibold border-b-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>Profil</span>
+        </button>
+        <button data-tab="posting" onclick="switchTab('posting')" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 text-xs font-semibold border-b-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span>+ Posting</span>
+        </button>
+        <button data-tab="dm" onclick="switchTab('dm')" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 text-xs font-semibold border-b-2 transition relative">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          <span>Inbox DM</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <!-- TAB 1: ETALASE -->
+    <section id="tab-etalase" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="rounded-2xl bg-gradient-to-br from-[#0f1512] via-[#0d1813] to-[#090d0b] border border-[#1f2b24] p-5 sm:p-8 shadow-xl">
+        <div class="grid md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-7 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Tersimpan Cloud Real-Time • WebP 1600px HD
             </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+              Marketplace & Showcase Akun Game Otomatis
+            </h1>
+            <p class="text-sm text-gray-400 leading-relaxed">
+              Semua akun <strong class="text-gray-200">Dijual (OTC)</strong> dan <strong class="text-gray-200">Koleksi Pamer (Showcase)</strong> tersimpan rapi dan dapat langsung dilihat pengguna lain. Ketuk nama pemilik untuk melihat profilnya atau mengirim DM.
+            </p>
+          </div>
+          <!-- Skema Fee Card -->
+          <div class="md:col-span-5 rounded-xl bg-[#090d0b]/80 border border-[#1f2b24] p-4 space-y-2.5">
+            <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+              <span>%</span> Skema Fee Otomatis (Penjual)
+            </div>
+            <div class="space-y-2 text-sm">
+              <div class="flex items-center justify-between py-1 border-b border-[#1f2b24]/60">
+                <span class="text-gray-400">&lt; Rp 100.000</span>
+                <span class="font-bold text-white">Flat Rp 5.000</span>
+              </div>
+              <div class="flex items-center justify-between py-1 border-b border-[#1f2b24]/60">
+                <span class="text-gray-400">Rp 100rb – Rp 1jt</span>
+                <span class="font-bold text-emerald-400">5%</span>
+              </div>
+              <div class="flex items-center justify-between py-1">
+                <span class="text-gray-400">&gt; Rp 1.000.000</span>
+                <span class="font-bold text-amber-400">3% (Cap Rp 100rb)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="search-input" type="text" oninput="renderListings()" placeholder="Cari judul, game, atau @username..."
+            class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#0f1512] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-gray-500 transition" />
         </div>
 
-        <!-- Mobile Sub-Nav -->
-        <div class="md:hidden flex items-center justify-around border-t border-zinc-800 bg-zinc-950 px-2 py-1.5 text-[11px]">
-            <button onclick="switchTab('catalog')" id="m-nav-catalog" class="flex flex-col items-center gap-0.5 py-1 px-2 text-emerald-400 font-bold">
-                <i data-lucide="store" class="w-4 h-4"></i><span>Etalase</span>
-            </button>
-            <button onclick="openMyProfile()" id="m-nav-profile" class="flex flex-col items-center gap-0.5 py-1 px-2 text-zinc-400">
-                <i data-lucide="user-circle" class="w-4 h-4"></i><span>Profil</span>
-            </button>
-            <button onclick="switchTab('sell')" id="m-nav-sell" class="flex flex-col items-center gap-0.5 py-1 px-2 text-zinc-400">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i><span>+ Posting</span>
-            </button>
-            <button onclick="switchTab('dm')" id="m-nav-dm" class="flex flex-col items-center gap-0.5 py-1 px-2 text-zinc-400">
-                <i data-lucide="message-square" class="w-4 h-4"></i><span>Inbox DM</span>
-            </button>
+        <!-- Filter Tipe -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button data-type="all" onclick="setTypeFilter('all')" class="type-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition">Semua Tipe</button>
+          <button data-type="otc" onclick="setTypeFilter('otc')" class="type-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition">Dijual (OTC)</button>
+          <button data-type="showcase" onclick="setTypeFilter('showcase')" class="type-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition">Pamer (Showcase)</button>
         </div>
-    </header>
 
-    <!-- ==================== KONTEN UTAMA ==================== -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Filter Game -->
+        <div id="game-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
 
-        <!-- 1. ETALASE UTAMA -->
-        <section id="tab-catalog" class="space-y-6">
-            <div class="rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-900/90 to-emerald-950/30 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div class="max-w-2xl space-y-3">
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
-                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i> Tersimpan Cloud Real-Time • WebP 1600px HD
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                        Marketplace & Showcase Akun Game Otomatis
-                    </h2>
-                    <p class="text-sm text-zinc-400 leading-relaxed">
-                        Semua akun <strong class="text-zinc-200">Dijual (OTC)</strong> dan <strong class="text-zinc-200">Koleksi Pamer (Showcase)</strong> tersimpan secara permanen dan dapat langsung dilihat oleh pengguna lain. Klik nama pemilik untuk melihat profilnya atau mengirim DM.
-                    </p>
-                </div>
-                <div class="rounded-2xl border border-zinc-800 bg-zinc-950/80 p-4 text-xs space-y-2 lg:w-72 flex-shrink-0">
-                    <div class="font-bold text-emerald-400 flex items-center gap-1.5">
-                        <i data-lucide="percent" class="w-3.5 h-3.5"></i> Skema Fee Otomatis (Penjual)
-                    </div>
-                    <div class="flex justify-between text-zinc-400"><span>&lt; Rp 100.000</span><strong class="font-mono text-white">Flat Rp 5.000</strong></div>
-                    <div class="flex justify-between text-zinc-400"><span>Rp 100rb – Rp 1jt</span><strong class="font-mono text-emerald-400">5%</strong></div>
-                    <div class="flex justify-between text-zinc-400"><span>&gt; Rp 1.000.000</span><strong class="font-mono text-amber-400">3% (Cap Rp 100rb)</strong></div>
-                </div>
-            </div>
+      <!-- Listings Grid -->
+      <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
 
-            <!-- Filter Bar -->
-            <div class="space-y-3">
-                <div class="flex flex-col sm:flex-row gap-3 justify-between">
-                    <div class="relative flex-grow max-w-md">
-                        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"></i>
-                        <input id="search-input" oninput="renderCatalog()" type="text" placeholder="Cari judul, game, atau @username..." class="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                        <button onclick="setTypeFilter('ALL')" id="ftype-ALL" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-zinc-950 transition flex-shrink-0">Semua Tipe</button>
-                        <button onclick="setTypeFilter('SELL')" id="ftype-SELL" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white transition flex-shrink-0">Dijual (OTC)</button>
-                        <button onclick="setTypeFilter('SHOWCASE')" id="ftype-SHOWCASE" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white transition flex-shrink-0">Pamer (Showcase)</button>
-                    </div>
-                </div>
-                <div id="game-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-            </div>
+    <!-- TAB 2: PROFIL (SELALU BISA DIKETUK) -->
+    <section id="tab-profil" class="hidden space-y-6"></section>
 
-            <!-- Grid Postingan -->
-            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                <div class="col-span-full py-16 text-center text-sm text-zinc-500">Menghubungkan ke database cloud...</div>
-            </div>
-        </section>
+    <!-- TAB 3: + POSTING (KHUSUS DIJUAL OTC SAJA) -->
+    <section id="tab-posting" class="hidden max-w-2xl mx-auto">
+      <div class="rounded-2xl bg-[#0f1512] border border-[#1f2b24] p-5 sm:p-6 space-y-5">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Khusus Dijual (OTC)
+          </div>
+          <h2 class="text-xl font-bold text-white">Posting Akun untuk Dijual</h2>
+          <p class="text-xs text-gray-400">Untuk menambahkan <strong class="text-gray-200">Akun Pamer (Showcase)</strong>, silakan buka tab <button onclick="switchTab('profil')" class="text-emerald-400 underline">Profil</button> → Edit Profil / Koleksi Pamer Saya.</p>
+        </div>
 
-        <!-- 2. PROFIL PUBLIK / PRIBADI -->
-        <section id="tab-profile" class="hidden space-y-6">
-            <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 overflow-hidden">
-                <div class="h-28 bg-gradient-to-r from-emerald-950 via-zinc-900 to-purple-950/60"></div>
-                <div class="px-5 sm:px-8 pb-6 -mt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div class="flex flex-col sm:flex-row sm:items-end gap-4">
-                        <div id="prof-avatar-box" class="w-20 h-20 rounded-2xl bg-emerald-500/20 border-4 border-zinc-950 flex items-center justify-center text-2xl font-black text-emerald-400 shadow-xl">A</div>
-                        <div class="space-y-1">
-                            <h2 id="prof-displayname" class="text-xl sm:text-2xl font-extrabold text-white">Pengguna</h2>
-                            <p id="prof-handle" class="text-xs font-mono text-emerald-400">@username</p>
-                            <p id="prof-userid" class="text-[10px] font-mono text-zinc-500 break-all"></p>
-                        </div>
-                    </div>
-                    <div id="prof-actions" class="flex flex-wrap gap-2"></div>
-                </div>
-                <div class="px-5 sm:px-8 pb-5 pt-3 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p id="prof-bio" class="text-xs sm:text-sm text-zinc-300 max-w-2xl">Belum ada bio.</p>
-                    <div class="flex items-center gap-5 text-xs">
-                        <div class="text-center"><strong id="prof-count-showcase" class="block text-base font-extrabold text-purple-400">0</strong><span class="text-zinc-500">Pamer</span></div>
-                        <div class="text-center"><strong id="prof-count-sell" class="block text-base font-extrabold text-emerald-400">0</strong><span class="text-zinc-500">Dijual</span></div>
-                    </div>
-                </div>
-            </div>
+        <div id="posting-auth-warning" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs text-amber-200">Kamu belum login. Silakan buat profil atau login terlebih dahulu agar postingan terhubung ke akunmu.</p>
+          <button onclick="switchTab('profil')" class="px-4 py-2 rounded-xl bg-amber-500 text-[#090d0b] text-xs font-bold whitespace-nowrap hover:bg-amber-400 transition">Login / Buat Profil</button>
+        </div>
 
-            <div class="flex items-center gap-2 border-b border-zinc-800 pb-3">
-                <button onclick="switchProfileSubTab('SHOWCASE')" id="ptab-SHOWCASE" class="px-4 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white transition">Koleksi Pamer Pribadi</button>
-                <button onclick="switchProfileSubTab('SELL')" id="ptab-SELL" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300 transition">Akun Sedang Dijual</button>
-            </div>
+        <form id="otc-form" onsubmit="handleCreateOTC(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Judul Akun</label>
+            <input id="otc-title" type="text" required placeholder="Contoh: MLBB Sultan 120 Skin Collector & Legend"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+          </div>
 
-            <div id="profile-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-        </section>
-
-        <!-- 3. FORM POSTING (JUAL OTC / PAMER SHOWCASE) -->
-        <section id="tab-sell" class="hidden max-w-2xl mx-auto space-y-6">
-            <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 sm:p-8 space-y-6">
-                <div class="border-b border-zinc-800 pb-4">
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Posting Akun ke Cloud</h2>
-                    <p class="text-xs text-zinc-400 mt-1">Pilih mode <strong>Dijual (OTC)</strong> atau <strong>Pamer Saja (Showcase)</strong>. Gambar dikompres otomatis ke WebP 1600px (kualitas 85%).</p>
-                </div>
-
-                <form id="post-form" onsubmit="handleSubmitPost(event)" class="space-y-5">
-                    <div class="grid grid-cols-2 gap-3">
-                        <button type="button" onclick="setPostMode('SELL')" id="mode-SELL" class="rounded-xl border border-emerald-500 bg-emerald-500/10 py-3 px-4 text-xs font-bold text-emerald-400 transition">
-                            Dijual (OTC Otomatis)
-                        </button>
-                        <button type="button" onclick="setPostMode('SHOWCASE')" id="mode-SHOWCASE" class="rounded-xl border border-zinc-800 bg-zinc-950 py-3 px-4 text-xs font-bold text-zinc-400 transition">
-                            Pamer Saja (Showcase)
-                        </button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Game *</label>
-                            <select id="post-game" class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-                                <option value="MLBB">Mobile Legends (MLBB)</option>
-                                <option value="PUBG">PUBG Mobile</option>
-                                <option value="FF">Free Fire</option>
-                                <option value="GENSHIN">Genshin Impact / HSR</option>
-                                <option value="VALORANT">Valorant</option>
-                                <option value="ROBLOX">Roblox</option>
-                                <option value="EFOOTBALL">eFootball</option>
-                            </select>
-                        </div>
-                        <div id="price-field-wrap">
-                            <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Harga Jual (Rp) *</label>
-                            <input id="post-price" type="number" min="0" oninput="updateFeeBox()" placeholder="Contoh: 500000" class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-
-                    <!-- Kalkulator Fee Otomatis -->
-                    <div id="fee-box" class="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs space-y-1.5">
-                        <div class="flex justify-between text-zinc-400">
-                            <span>Kategori Tarif: <strong id="fee-tier-lbl" class="text-amber-400">Masukkan harga</strong></span>
-                            <span>Potongan Fee: <strong id="fee-amount-lbl" class="font-mono text-rose-400">Rp 0</strong></span>
-                        </div>
-                        <div class="flex justify-between border-t border-zinc-800 pt-2">
-                            <span class="font-semibold text-zinc-200">Terima Bersih Penjual:</span>
-                            <strong id="fee-net-lbl" class="font-mono text-base text-emerald-400">Rp 0</strong>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Judul Postingan *</label>
-                        <input id="post-title" type="text" required placeholder="Contoh: Mythical Immortal 100★ | Collector + Legend" class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Deskripsi Lengkap *</label>
-                        <textarea id="post-desc" rows="3" required placeholder="Tulis spek akun, daftar skin, status bind, atau cerita koleksimu..." class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
-                    </div>
-
-                    <!-- Galeri 6 Screenshot (Kompres WebP + URL + Preset) -->
-                    <div class="rounded-2xl border border-zinc-800 bg-zinc-950 p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-white">Galeri 6 Screenshot (<span id="ss-count" class="text-emerald-400">0</span>/6)</span>
-                            <button type="button" onclick="fillPresetSS()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold transition">
-                                Isi Preset 6 SS Cepat
-                            </button>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-2">
-                            <input id="ss-url-input" type="url" placeholder="Tempel URL gambar (https://...)" class="flex-grow rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
-                            <button type="button" onclick="addSSFromUrl()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white flex-shrink-0">Tambah URL</button>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
-                            <span>Otomatis kompres WebP 1600px (85%) dari perangkat:</span>
-                            <label class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 cursor-pointer font-semibold">
-                                Pilih File Gambar
-                                <input type="file" accept="image/*" multiple onchange="handleFileUpload(event)" class="hidden">
-                            </label>
-                        </div>
-
-                        <div id="ss-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-                    </div>
-
-                    <!-- Brankas Smart Vault -->
-                    <div id="vault-box" class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-amber-400 flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Brankas Rahasia (Smart Vault)</span>
-                            <span class="text-[10px] text-amber-300/80">Opsional saat uji coba</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <input id="vault-email" type="text" placeholder="Email / ID Login Game" class="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white">
-                            <input id="vault-pass" type="password" placeholder="Password Akun Game" class="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white">
-                        </div>
-                    </div>
-
-                    <button id="submit-post-btn" type="submit" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">
-                        Publikasikan ke Cloud Sekarang
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <!-- 4. INBOX DIRECT MESSAGE (DM REAL-TIME) -->
-        <section id="tab-dm" class="hidden">
-            <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[520px]">
-                <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-zinc-800 bg-zinc-950/60 flex flex-col">
-                    <div class="p-4 border-b border-zinc-800 font-bold text-sm text-white flex items-center justify-between">
-                        <span>Pengguna & Obrolan DM</span>
-                        <span class="text-[10px] text-sky-400 font-mono">Real-Time</span>
-                    </div>
-                    <div id="dm-users-list" class="divide-y divide-zinc-800/70 overflow-y-auto flex-grow"></div>
-                </div>
-                <div class="md:col-span-8 flex flex-col">
-                    <div id="dm-header" class="p-4 border-b border-zinc-800 bg-zinc-950/40 text-xs text-zinc-400">
-                        Pilih pengguna di sebelah kiri untuk mulai mengirim pesan real-time.
-                    </div>
-                    <div id="dm-messages" class="flex-grow p-4 space-y-3 overflow-y-auto max-h-[380px] text-xs"></div>
-                    <form onsubmit="handleSendDM(event)" class="p-3 border-t border-zinc-800 bg-zinc-950/70 flex gap-2">
-                        <input id="dm-input" type="text" placeholder="Tulis pesan..." class="flex-grow rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
-                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs transition">Kirim</button>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="border-t border-zinc-800 py-6 text-center text-xs text-zinc-500 mt-8">
-        © 2026 Angker Vault OTC — Live Cloud Marketplace & Showcase Profile.
-    </footer>
-
-    <!-- ==================== MODAL EDIT PROFIL ==================== -->
-    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-4 relative">
-            <button onclick="closeModal('profile-modal')" class="absolute top-4 right-4 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <div class="grid sm:grid-cols-2 gap-4">
             <div>
-                <h3 class="text-lg font-extrabold text-white">Profil Akun Anda</h3>
-                <p id="modal-uid-label" class="text-[10px] font-mono text-zinc-500 break-all mt-0.5"></p>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Pilih Game</label>
+              <select id="otc-game" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white">
+                <option value="MLBB">MLBB</option>
+                <option value="PUBG">PUBG</option>
+                <option value="FF">FF</option>
+                <option value="GENSHIN">GENSHIN</option>
+                <option value="VALORANT">VALORANT</option>
+                <option value="ROBLOX">ROBLOX</option>
+                <option value="EFOOTBALL">EFOOTBALL</option>
+              </select>
             </div>
-            <form onsubmit="handleSaveProfile(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Harga Jual (Rp)</label>
+              <input id="otc-price" type="number" min="10000" step="1000" required oninput="updateFeePreview()" placeholder="Contoh: 500000"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+            </div>
+          </div>
+
+          <!-- Kalkulator Fee Otomatis -->
+          <div class="rounded-xl bg-[#090d0b] border border-[#1f2b24] p-4 space-y-2 text-xs">
+            <div class="flex justify-between text-gray-400">
+              <span>Harga Jual</span>
+              <span id="fee-price" class="text-white font-semibold">Rp 0</span>
+            </div>
+            <div class="flex justify-between text-gray-400">
+              <span>Estimasi Fee Penjual <span id="fee-tier" class="text-emerald-400"></span></span>
+              <span id="fee-amount" class="text-amber-400 font-semibold">- Rp 0</span>
+            </div>
+            <div class="border-t border-[#1f2b24] pt-2 flex justify-between text-sm">
+              <span class="font-bold text-gray-200">Estimasi Diterima Bersih</span>
+              <span id="fee-net" class="font-extrabold text-emerald-400">Rp 0</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Deskripsi & Spesifikasi Akun</label>
+            <textarea id="otc-desc" rows="3" required placeholder="Tuliskan detail skin, rank, status bind, dan keterangan minus (jika ada)..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Upload Screenshot Akun (Otomatis WebP)</label>
+            <input id="otc-image" type="file" accept="image/*" onchange="previewImage(this, 'otc-preview')"
+              class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-500/15 file:text-emerald-400 hover:file:bg-emerald-500/25 cursor-pointer" />
+            <div id="otc-preview" class="mt-3 hidden">
+              <img src="" alt="Preview Screenshot" class="w-full max-h-56 object-cover rounded-xl border border-[#1f2b24]" />
+            </div>
+          </div>
+
+          <button type="submit" id="otc-submit-btn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#090d0b] font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+            Publikasikan Akun Dijual (OTC)
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: INBOX DM -->
+    <section id="tab-dm" class="hidden">
+      <div class="rounded-2xl bg-[#0f1512] border border-[#1f2b24] overflow-hidden grid md:grid-cols-12 min-h-[520px]">
+        <!-- Daftar Percakapan -->
+        <div class="md:col-span-4 border-b md:border-b-0 md:border-r border-[#1f2b24] flex flex-col">
+          <div class="p-4 border-b border-[#1f2b24]">
+            <h2 class="font-bold text-white text-base">Inbox DM</h2>
+            <p class="text-xs text-gray-400">Chat langsung dengan penjual & kolektor</p>
+          </div>
+          <div id="dm-contacts" class="flex-1 overflow-y-auto divide-y divide-[#1f2b24]/60 max-h-56 md:max-h-[450px]"></div>
+        </div>
+
+        <!-- Jendela Chat -->
+        <div class="md:col-span-8 flex flex-col">
+          <div id="dm-header" class="p-4 border-b border-[#1f2b24] flex items-center justify-between bg-[#090d0b]/40">
+            <span class="text-sm font-semibold text-gray-300">Pilih pengguna untuk mulai mengobrol</span>
+          </div>
+          <div id="dm-messages" class="flex-1 p-4 space-y-3 overflow-y-auto max-h-[340px] md:max-h-[380px] bg-[#090d0b]/30"></div>
+          <form onsubmit="handleSendMessage(event)" class="p-3 border-t border-[#1f2b24] flex gap-2 bg-[#0f1512]">
+            <input id="dm-input" type="text" placeholder="Tulis pesan..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#090d0b] font-bold text-xs transition">Kirim</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#1f2b24] py-5 text-center text-xs text-gray-500">
+    © 2026 Angker Vault OTC — Cloud Marketplace & Showcase Akun Game
+  </footer>
+
+  <!-- Modal: Status Koneksi & Quick Switch Akun -->
+  <div id="status-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#0f1512] border border-[#1f2b24] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">Status Koneksi & Akun</h3>
+        <button onclick="closeModal('status-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5">✕</button>
+      </div>
+      <div id="status-modal-info" class="rounded-xl bg-[#090d0b] border border-[#1f2b24] p-3.5 text-xs space-y-1.5"></div>
+      <div id="status-modal-actions" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Detail Listing -->
+  <div id="listing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#0f1512] border border-[#1f2b24] overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="relative bg-[#090d0b]">
+        <img id="modal-img" src="" alt="Screenshot" class="w-full max-h-64 object-cover" />
+        <button onclick="closeModal('listing-modal')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black">✕</button>
+        <span id="modal-badge" class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold"></span>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Lihat Profil Publik Pengguna Lain -->
+  <div id="public-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#0f1512] border border-[#1f2b24] p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-white">Profil Pengguna</h3>
+        <button onclick="closeModal('public-profile-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5">✕</button>
+      </div>
+      <div id="public-profile-content" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI SUPABASE (Ganti SUPABASE_ANON_KEY dengan kunci eyJ... asli)
+    // =========================================================================
+    const SUPABASE_URL = "https://nlegtlcugctmleyrdamm.supabase.co";
+    const SUPABASE_ANON_KEY = "PASTE_LEGACY_ANON_KEY_EYJ_DISINI";
+
+    const IS_SUPABASE_READY =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY &&
+      SUPABASE_ANON_KEY !== "PASTE_LEGACY_ANON_KEY_EYJ_DISINI" &&
+      SUPABASE_ANON_KEY.startsWith("eyJ");
+
+    const sb = IS_SUPABASE_READY ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    // =========================================================================
+    // 2. KONSTANTA & STATE APLIKASI
+    // =========================================================================
+    const GAMES = ["Semua Game", "MLBB", "PUBG", "FF", "GENSHIN", "VALORANT", "ROBLOX", "EFOOTBALL"];
+    const STORAGE_KEYS = {
+      profiles: "av_profiles_v1",
+      listings: "av_listings_v1",
+      messages: "av_messages_v1",
+      session: "av_session_user_id_v1"
+    };
+
+    const DEMO_PROFILES = [
+      {
+        id: "11111111-1111-1111-1111-111111111111",
+        username: "angker_admin",
+        display_name: "Angker Official",
+        bio: "Kolektor & Rekber OTC terpercaya. Fast respon tiap hari.",
+        contact_telegram: "@angkervault",
+        contact_whatsapp: "081234567890",
+        avatar_url: ""
+      },
+      {
+        id: "22222222-2222-2222-2222-222222222222",
+        username: "sultan_mlbb",
+        display_name: "Raka Sultan",
+        bio: "Hobi koleksi skin Collector & Legend. Jual santai atau barter.",
+        contact_telegram: "@rakamlbb",
+        contact_whatsapp: "",
+        avatar_url: ""
+      }
+    ];
+
+    const DEMO_LISTINGS = [
+      {
+        id: "aaaa1111-1111-1111-1111-111111111111",
+        user_id: "11111111-1111-1111-1111-111111111111",
+        title: "MLBB Monsep 110 Skin • 3 Legend • Ex Mythic Immortal",
+        game_name: "MLBB",
+        listing_type: "otc",
+        price: 850000,
+        description: "Akun rawatan pribadi, emblem max semua, login Moonton sepaket Gmail. Siap rekber Angker Vault OTC.",
+        screenshots: ["https://placehold.co/800x450/0f1512/10b981?text=MLBB+Sultan+OTC"],
+        status: "active",
+        created_at: new Date().toISOString()
+      },
+      {
+        id: "bbbb2222-2222-2222-2222-222222222222",
+        user_id: "22222222-2222-2222-2222-222222222222",
+        title: "Koleksi Pamer Genshin AR 60 • C6 Raiden & Furina",
+        game_name: "GENSHIN",
+        listing_type: "showcase",
+        price: 0,
+        description: "Hanya untuk pamer koleksi profil! Spiral Abyss 36 bintang santai.",
+        screenshots: ["https://placehold.co/800x450/0f1512/34d399?text=Genshin+Showcase"],
+        status: "active",
+        created_at: new Date(Date.now() - 3600000).toISOString()
+      },
+      {
+        id: "cccc3333-3333-3333-3333-333333333333",
+        user_id: "22222222-2222-2222-2222-222222222222",
+        title: "Valorant Akun Radiant • Vandals Reaver & Kuronami",
+        game_name: "VALORANT",
+        listing_type: "otc",
+        price: 1500000,
+        description: "Region Indonesia (AP), email pertama lengkap. Harga nego tipis.",
+        screenshots: ["https://placehold.co/800x450/0f1512/10b981?text=Valorant+OTC"],
+        status: "active",
+        created_at: new Date(Date.now() - 7200000).toISOString()
+      }
+    ];
+
+    let state = {
+      activeTab: "etalase",
+      typeFilter: "all",
+      gameFilter: "Semua Game",
+      profiles: [],
+      listings: [],
+      messages: [],
+      currentUser: null,
+      activeDmPartnerId: null,
+      showEditProfile: false,
+      showAddShowcase: false
+    };
+
+    // =========================================================================
+    // 3. HELPER UTILITIES (Toast, Format, Fee, UUID, WebP Compress)
+    // =========================================================================
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const color = type === "error"
+        ? "bg-red-500/15 border-red-500/40 text-red-200"
+        : type === "info"
+        ? "bg-amber-500/15 border-amber-500/40 text-amber-200"
+        : "bg-emerald-500/15 border-emerald-500/40 text-emerald-200";
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md text-xs font-medium shadow-xl transition ${color}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + (Number(num) || 0).toLocaleString("id-ID");
+    }
+
+    function calculateSellerFee(price) {
+      const p = Number(price) || 0;
+      if (p <= 0) return { fee: 0, tier: "" };
+      if (p < 100000) return { fee: 5000, tier: "(Flat Rp 5.000)" };
+      if (p <= 1000000) return { fee: Math.round(p * 0.05), tier: "(5%)" };
+      return { fee: Math.min(Math.round(p * 0.03), 100000), tier: "(3%, Cap Rp 100rb)" };
+    }
+
+    function generateUUID() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = (Math.random() * 16) | 0;
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getProfileById(id) {
+      return state.profiles.find(p => p.id === id) || {
+        id,
+        username: "pengguna",
+        display_name: "Pengguna Vault",
+        bio: "",
+        contact_telegram: "",
+        contact_whatsapp: ""
+      };
+    }
+
+    async function compressToWebP(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 1280;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob((blob) => {
+              resolve({ blob, dataUrl: canvas.toDataURL("image/webp", 0.82) });
+            }, "image/webp", 0.82);
+          };
+          img.onerror = () => resolve({ blob: file, dataUrl: e.target.result });
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadScreenshotIfAny(fileInputId, fallbackGame) {
+      const input = document.getElementById(fileInputId);
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) {
+        return `https://placehold.co/800x450/0f1512/10b981?text=${encodeURIComponent(fallbackGame || "ANGKER VAULT")}`;
+      }
+      const compressed = await compressToWebP(file);
+      if (IS_SUPABASE_READY && sb && compressed.blob) {
+        const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+        const { error } = await sb.storage.from("screenshots").upload(filePath, compressed.blob, {
+          contentType: "image/webp",
+          upsert: false
+        });
+        if (!error) {
+          const { data } = sb.storage.from("screenshots").getPublicUrl(filePath);
+          return data.publicUrl;
+        }
+        console.warn("Upload Supabase gagal, fallback ke base64:", error.message);
+      }
+      return compressed.dataUrl;
+    }
+
+    function previewImage(input, previewId) {
+      const container = document.getElementById(previewId);
+      const img = container.querySelector("img");
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          img.src = e.target.result;
+          container.classList.remove("hidden");
+        };
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        container.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 4. INISIALISASI & SINKRONISASI DATA (SUPABASE / LOCALSTORAGE)
+    // =========================================================================
+    function updateStatusUI() {
+      const dot = document.getElementById("status-dot");
+      const text = document.getElementById("status-text");
+      if (IS_SUPABASE_READY) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        text.className = "text-emerald-400 font-semibold";
+        text.textContent = "Online";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        text.className = "text-amber-300";
+        text.textContent = "Offline Mode";
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEYS.profiles, JSON.stringify(state.profiles));
+      localStorage.setItem(STORAGE_KEYS.listings, JSON.stringify(state.listings));
+      localStorage.setItem(STORAGE_KEYS.messages, JSON.stringify(state.messages));
+    }
+
+    async function loadData() {
+      if (IS_SUPABASE_READY && sb) {
+        try {
+          const [profRes, listRes, msgRes] = await Promise.all([
+            sb.from("profiles").select("*").order("created_at", { ascending: false }),
+            sb.from("listings").select("*").order("created_at", { ascending: false }),
+            sb.from("messages").select("*").order("created_at", { ascending: true })
+          ]);
+          state.profiles = profRes.data || [];
+          state.listings = listRes.data || [];
+          state.messages = msgRes.data || [];
+        } catch (err) {
+          console.error(err);
+          showToast("Gagal memuat data dari Supabase.", "error");
+        }
+      } else {
+        const p = localStorage.getItem(STORAGE_KEYS.profiles);
+        const l = localStorage.getItem(STORAGE_KEYS.listings);
+        const m = localStorage.getItem(STORAGE_KEYS.messages);
+        state.profiles = p ? JSON.parse(p) : [...DEMO_PROFILES];
+        state.listings = l ? JSON.parse(l) : [...DEMO_LISTINGS];
+        state.messages = m ? JSON.parse(m) : [];
+        if (!p || !l) saveLocal();
+      }
+
+      const savedUserId = localStorage.getItem(STORAGE_KEYS.session);
+      if (savedUserId) {
+        state.currentUser = state.profiles.find(u => u.id === savedUserId) || null;
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGASI TAB
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ["etalase", "profil", "posting", "dm"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 text-xs font-semibold border-b-2 transition ${
+          active
+            ? "border-emerald-400 text-emerald-400"
+            : "border-transparent text-gray-400 hover:text-gray-200"
+        }`;
+      });
+
+      if (tab === "etalase") renderListings();
+      if (tab === "profil") renderProfileTab();
+      if (tab === "posting") {
+        document.getElementById("posting-auth-warning").classList.toggle("hidden", !!state.currentUser);
+      }
+      if (tab === "dm") renderDMTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 6. RENDER ETALASE & FILTER
+    // =========================================================================
+    function renderGameFilters() {
+      const container = document.getElementById("game-filters");
+      container.innerHTML = GAMES.map(g => {
+        const active = state.gameFilter === g;
+        return `<button onclick="setGameFilter('${g}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+          active
+            ? "bg-white text-[#090d0b] border-white"
+            : "bg-[#0f1512] text-gray-300 border-[#1f2b24] hover:border-emerald-500/40"
+        }">${g}</button>`;
+      }).join("");
+    }
+
+    function setTypeFilter(type) {
+      state.typeFilter = type;
+      document.querySelectorAll(".type-pill").forEach(btn => {
+        const active = btn.dataset.type === type;
+        btn.className = `type-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+          active
+            ? "bg-emerald-500 text-[#090d0b] border-emerald-500"
+            : "bg-[#0f1512] text-gray-300 border-[#1f2b24] hover:border-emerald-500/40"
+        }`;
+      });
+      renderListings();
+    }
+
+    function setGameFilter(game) {
+      state.gameFilter = game;
+      renderGameFilters();
+      renderListings();
+    }
+
+    function renderListings() {
+      const grid = document.getElementById("listings-grid");
+      const q = (document.getElementById("search-input").value || "").toLowerCase().trim();
+
+      const filtered = state.listings.filter(item => {
+        const owner = getProfileById(item.user_id);
+        const matchType = state.typeFilter === "all" || item.listing_type === state.typeFilter;
+        const matchGame = state.gameFilter === "Semua Game" || item.game_name === state.gameFilter;
+        const matchQuery = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.game_name.toLowerCase().includes(q) ||
+          owner.username.toLowerCase().includes(q) ||
+          (owner.display_name || "").toLowerCase().includes(q);
+        return matchType && matchGame && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-14 rounded-2xl bg-[#0f1512] border border-[#1f2b24] text-gray-400 text-sm">Belum ada akun yang cocok dengan filter ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const owner = getProfileById(item.user_id);
+        const img = (item.screenshots && item.screenshots[0]) || `https://placehold.co/800x450/0f1512/10b981?text=${encodeURIComponent(item.game_name)}`;
+        const isOTC = item.listing_type === "otc";
+        return `
+          <article class="group rounded-2xl bg-[#0f1512] border border-[#1f2b24] hover:border-emerald-500/50 overflow-hidden flex flex-col transition shadow-lg">
+            <div class="relative aspect-video bg-[#090d0b] cursor-pointer overflow-hidden" onclick="openListingModal('${item.id}')">
+              <img src="${escapeHTML(img)}" onerror="this.src='https://placehold.co/800x450/0f1512/10b981?text=${encodeURIComponent(item.game_name)}'" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide ${
+                isOTC ? "bg-emerald-500 text-[#090d0b]" : "bg-amber-400 text-[#090d0b]"
+              }">${isOTC ? "Dijual OTC" : "Showcase"}</span>
+              <span class="absolute top-2.5 right-2.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-black/70 text-gray-200 backdrop-blur-sm">${escapeHTML(item.game_name)}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <h3 onclick="openListingModal('${item.id}')" class="font-bold text-white text-sm line-clamp-2 cursor-pointer hover:text-emerald-400 transition">${escapeHTML(item.title)}</h3>
+                <p class="text-xs text-gray-400 line-clamp-2">${escapeHTML(item.description || "")}</p>
+              </div>
+              <div class="pt-3 border-t border-[#1f2b24] flex items-center justify-between gap-2">
                 <div>
-                    <label class="block text-xs text-zinc-400 mb-1">Nama Tampilan *</label>
-                    <input id="edit-displayname" type="text" required placeholder="Contoh: Dimas Sultan" class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white">
+                  ${isOTC
+                    ? `<div class="text-[10px] text-gray-500">Harga</div><div class="font-extrabold text-emerald-400 text-sm">${formatRupiah(item.price)}</div>`
+                    : `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[11px] font-semibold">Koleksi Pamer</span>`
+                  }
+                </div>
+                <button onclick="openPublicProfile('${owner.id}')" class="text-right group/owner">
+                  <div class="text-[11px] font-semibold text-gray-200 group-hover/owner:text-emerald-400 transition">${escapeHTML(owner.display_name || owner.username)}</div>
+                  <div class="text-[10px] text-gray-500">@${escapeHTML(owner.username)}</div>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openListingModal(id) {
+      const item = state.listings.find(l => l.id === id);
+      if (!item) return;
+      const owner = getProfileById(item.user_id);
+      const isOTC = item.listing_type === "otc";
+      const img = (item.screenshots && item.screenshots[0]) || `https://placehold.co/800x450/0f1512/10b981?text=${encodeURIComponent(item.game_name)}`;
+
+      document.getElementById("modal-img").src = img;
+      const badge = document.getElementById("modal-badge");
+      badge.textContent = isOTC ? "DIJUAL (OTC)" : "KOLEKSI PAMER (SHOWCASE)";
+      badge.className = `absolute bottom-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold ${isOTC ? "bg-emerald-500 text-[#090d0b]" : "bg-amber-400 text-[#090d0b]"}`;
+
+      document.getElementById("modal-body").innerHTML = `
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-emerald-400">${escapeHTML(item.game_name)}</div>
+          <h3 class="text-lg font-extrabold text-white">${escapeHTML(item.title)}</h3>
+          ${isOTC ? `<div class="text-xl font-extrabold text-emerald-400">${formatRupiah(item.price)}</div>` : `<div class="inline-block px-3 py-1 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-bold">Koleksi Pamer (Tidak Dijual)</div>`}
+        </div>
+        <p class="text-sm text-gray-300 leading-relaxed whitespace-pre-line">${escapeHTML(item.description || "Tidak ada deskripsi tambahan.")}</p>
+        <div class="p-3.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] flex items-center justify-between gap-3">
+          <button onclick="closeModal('listing-modal'); openPublicProfile('${owner.id}')" class="text-left">
+            <div class="text-xs font-bold text-white hover:text-emerald-400">${escapeHTML(owner.display_name || owner.username)}</div>
+            <div class="text-[11px] text-gray-400">@${escapeHTML(owner.username)}</div>
+          </button>
+          <button onclick="closeModal('listing-modal'); startDM('${owner.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#090d0b] font-bold text-xs transition">Kirim DM</button>
+        </div>
+      `;
+      openModal("listing-modal");
+    }
+
+    // =========================================================================
+    // 7. POSTING AKUN DIJUAL (OTC)
+    // =========================================================================
+    function updateFeePreview() {
+      const price = Number(document.getElementById("otc-price").value) || 0;
+      const { fee, tier } = calculateSellerFee(price);
+      const net = Math.max(price - fee, 0);
+      document.getElementById("fee-price").textContent = formatRupiah(price);
+      document.getElementById("fee-tier").textContent = tier;
+      document.getElementById("fee-amount").textContent = `- ${formatRupiah(fee)}`;
+      document.getElementById("fee-net").textContent = formatRupiah(net);
+    }
+
+    async function handleCreateOTC(e) {
+      e.preventDefault();
+      if (!state.currentUser) {
+        showToast("Silakan login atau buat profil terlebih dahulu!", "info");
+        switchTab("profil");
+        return;
+      }
+
+      const btn = document.getElementById("otc-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const title = document.getElementById("otc-title").value.trim();
+        const game = document.getElementById("otc-game").value;
+        const price = Number(document.getElementById("otc-price").value) || 0;
+        const desc = document.getElementById("otc-desc").value.trim();
+        const imgUrl = await uploadScreenshotIfAny("otc-image", game);
+
+        const newItem = {
+          id: generateUUID(),
+          user_id: state.currentUser.id,
+          title,
+          game_name: game,
+          listing_type: "otc",
+          price,
+          description: desc,
+          screenshots: [imgUrl],
+          status: "active",
+          created_at: new Date().toISOString()
+        };
+
+        if (IS_SUPABASE_READY && sb) {
+          const { error } = await sb.from("listings").insert(newItem);
+          if (error) throw error;
+        }
+        state.listings.unshift(newItem);
+        if (!IS_SUPABASE_READY) saveLocal();
+
+        e.target.reset();
+        document.getElementById("otc-preview").classList.add("hidden");
+        updateFeePreview();
+        showToast("Akun Dijual (OTC) berhasil dipublikasikan!");
+        switchTab("etalase");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal memposting: " + (err.message || err), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publikasikan Akun Dijual (OTC)";
+      }
+    }
+
+    // =========================================================================
+    // 8. PROFIL, EDIT PROFIL, & UPLOAD AKUN PAMER (SHOWCASE)
+    // =========================================================================
+    function renderProfileTab() {
+      const container = document.getElementById("tab-profil");
+
+      // Jika belum login -> tampilkan form login / buat profil cepat
+      if (!state.currentUser) {
+        container.innerHTML = `
+          <div class="max-w-lg mx-auto rounded-2xl bg-[#0f1512] border border-[#1f2b24] p-6 space-y-5">
+            <div class="space-y-1">
+              <h2 class="text-xl font-bold text-white">Masuk atau Buat Profil</h2>
+              <p class="text-xs text-gray-400">Buat profil baru dalam hitungan detik untuk mulai posting akun OTC, menambah Koleksi Pamer (Showcase), dan mengirim DM.</p>
+            </div>
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Username (tanpa spasi)</label>
+                <input id="auth-username" type="text" required placeholder="contoh: sultan_pro"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Nama Tampilan</label>
+                <input id="auth-display" type="text" placeholder="Contoh: Raka Gaming"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Bio Singkat</label>
+                <input id="auth-bio" type="text" placeholder="Kolektor & trader akun game amanah"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-300 mb-1.5">Telegram (Opsional)</label>
+                  <input id="auth-tg" type="text" placeholder="@username"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
                 </div>
                 <div>
-                    <label class="block text-xs text-zinc-400 mb-1">Username (@tanpa spasi) *</label>
-                    <input id="edit-username" type="text" required placeholder="Contoh: dimasml" class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white">
+                  <label class="block text-xs font-semibold text-gray-300 mb-1.5">WhatsApp (Opsional)</label>
+                  <input id="auth-wa" type="text" placeholder="0812..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
                 </div>
-                <div>
-                    <label class="block text-xs text-zinc-400 mb-1">Bio Singkat</label>
-                    <textarea id="edit-bio" rows="2" placeholder="Kolektor skin MLBB & PUBG..." class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white"></textarea>
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs">Simpan Profil ke Cloud</button>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#090d0b] font-bold text-sm transition">
+                Simpan & Masuk ke Profil
+              </button>
             </form>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL DETAIL & GALERI 6 SS ==================== -->
-    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 relative">
-            <button onclick="closeModal('detail-modal')" class="absolute top-4 right-4 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-2">
-                <div class="lg:col-span-7 space-y-3">
-                    <div class="relative aspect-video rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800">
-                        <img id="detail-main-img" src="" class="w-full h-full object-cover">
-                        <button type="button" onclick="slideDetail(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-zinc-950/80 text-white flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                        <button type="button" onclick="slideDetail(1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-zinc-950/80 text-white flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-                        <span id="detail-counter" class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-zinc-950/85 text-[10px] font-mono text-emerald-400 font-bold">1/1</span>
-                    </div>
-                    <div id="detail-thumbs" class="grid grid-cols-6 gap-2"></div>
-                </div>
-                <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
-                    <div class="space-y-3">
-                        <div id="detail-badges" class="flex flex-wrap gap-2"></div>
-                        <h3 id="detail-title" class="text-lg font-extrabold text-white"></h3>
-                        <div id="detail-price" class="text-xl font-mono font-extrabold text-emerald-400"></div>
-                        <p id="detail-desc" class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line bg-zinc-950 p-3 rounded-xl border border-zinc-800 max-h-40 overflow-y-auto"></p>
-                    </div>
-                    <div id="detail-actions" class="space-y-2"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="toast-container" class="fixed bottom-16 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
-
-    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // Konfigurasi Lingkungan
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'angker-vault-otc-live';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-        let app, auth, db;
-        let currentUser = null;
-        let myProfile = null;
-        let allProfiles = [];
-        let allListings = [];
-        let allMessages = [];
-
-        let currentTypeFilter = 'ALL';
-        let currentGameFilter = 'ALL';
-        let viewingUserId = null;
-        let profileSubTab = 'SHOWCASE';
-        let postMode = 'SELL';
-        let pendingSS = [];
-        let activeDMUserId = null;
-        let detailItem = null;
-        let detailIndex = 0;
-
-        const GAMES = ['ALL', 'MLBB', 'PUBG', 'FF', 'GENSHIN', 'VALORANT', 'ROBLOX', 'EFOOTBALL'];
-
-        // Helpers UI
-        const formatRp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-        const refreshIcons = () => { if (window.lucide) lucide.createIcons(); };
-
-        window.showToast = (title, msg, type = 'success') => {
-            const c = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            const color = type === 'error' ? 'border-rose-500/50 text-rose-400' : 'border-emerald-500/50 text-emerald-400';
-            el.className = `pointer-events-auto bg-zinc-900 border ${color} rounded-xl p-3.5 shadow-2xl text-xs transition-all duration-300`;
-            el.innerHTML = `<div class="font-bold text-white">${title}</div><div class="text-zinc-300 mt-0.5">${msg}</div>`;
-            c.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
-        };
-
-        window.closeModal = (id) => {
-            const m = document.getElementById(id);
-            m.classList.add('hidden'); m.classList.remove('flex');
-        };
-        window.openModal = (id) => {
-            const m = document.getElementById(id);
-            m.classList.remove('hidden'); m.classList.add('flex');
-            refreshIcons();
-        };
-
-        // Rumus Tiered Fee
-        function calcTieredFee(price) {
-            const p = Number(price) || 0;
-            if (p <= 0) return { fee: 0, net: 0, label: 'Masukkan harga' };
-            if (p < 100000) return { fee: 5000, net: Math.max(0, p - 5000), label: 'Flat Rp 5.000 (<100rb)' };
-            if (p <= 1000000) {
-                const fee = Math.round(p * 0.05);
-                return { fee, net: p - fee, label: '5% (100rb–1jt)' };
-            }
-            const raw = Math.round(p * 0.03);
-            const fee = Math.min(raw, 100000);
-            return { fee, net: p - fee, label: raw > 100000 ? 'Cap Maks. Rp 100.000 (>1jt)' : '3% (>1jt)' };
-        }
-
-        window.updateFeeBox = () => {
-            const res = calcTieredFee(document.getElementById('post-price').value);
-            document.getElementById('fee-tier-lbl').textContent = res.label;
-            document.getElementById('fee-amount-lbl').textContent = formatRp(res.fee);
-            document.getElementById('fee-net-lbl').textContent = formatRp(res.net);
-        };
-
-        // Kompresi Gambar WebP 1600px kualitas 85%
-        async function compressToWebP(file, maxWidth = 1600, quality = 0.85) {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                const url = URL.createObjectURL(file);
-                img.onload = () => {
-                    URL.revokeObjectURL(url);
-                    let { width, height } = img;
-                    if (width > maxWidth) {
-                        height = Math.round((height * maxWidth) / width);
-                        width = maxWidth;
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    resolve(canvas.toDataURL('image/webp', quality));
-                };
-                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Gambar tidak valid')); };
-                img.src = url;
-            });
-        }
-
-        function makePresetSVG(game, num, label) {
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450">
-                <defs><linearGradient id="g${num}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#064e3b"/><stop offset="100%" stop-color="#09090b"/></linearGradient></defs>
-                <rect width="800" height="450" fill="url(#g${num})"/>
-                <text x="40" y="60" font-family="sans-serif" font-size="16" font-weight="bold" fill="#34d399">SS ${num}/6 • ${game}</text>
-                <text x="40" y="215" font-family="sans-serif" font-size="34" font-weight="800" fill="#ffffff">${label}</text>
-                <text x="40" y="260" font-family="sans-serif" font-size="18" fill="#a1a1aa">Angker Vault OTC — Cloud Showcase</text>
-            </svg>`;
-            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-        }
-
-        window.fillPresetSS = () => {
-            const g = document.getElementById('post-game').value;
-            const labels = ['Profil & Rank', 'Koleksi Skin Utama', 'Inventory / Vault', 'Statistik & Winrate', 'Emblem / Senjata', 'Status Bind Aman'];
-            pendingSS = labels.map((lbl, i) => makePresetSVG(g, i + 1, lbl));
-            renderSSPreview();
-            showToast('6 Screenshot Terisi', `Preset ${g} siap dipublikasikan ke cloud.`);
-        };
-
-        window.addSSFromUrl = () => {
-            const inp = document.getElementById('ss-url-input');
-            const url = inp.value.trim();
-            if (!url) return showToast('URL Kosong', 'Masukkan tautan gambar terlebih dahulu.', 'error');
-            if (pendingSS.length >= 6) return showToast('Maksimal 6 SS', 'Hapus salah satu gambar terlebih dahulu.', 'error');
-            pendingSS.push(url);
-            inp.value = '';
-            renderSSPreview();
-        };
-
-        window.handleFileUpload = async (e) => {
-            const files = Array.from(e.target.files || []).slice(0, 6 - pendingSS.length);
-            for (const f of files) {
-                try {
-                    const webpData = await compressToWebP(f, 1600, 0.85);
-                    pendingSS.push(webpData);
-                } catch (err) {
-                    showToast('Gagal Kompres', err.message, 'error');
-                }
-            }
-            e.target.value = '';
-            renderSSPreview();
-        };
-
-        window.removeSS = (idx) => {
-            pendingSS.splice(idx, 1);
-            renderSSPreview();
-        };
-
-        function renderSSPreview() {
-            document.getElementById('ss-count').textContent = pendingSS.length;
-            const grid = document.getElementById('ss-preview-grid');
-            grid.innerHTML = pendingSS.map((src, i) => `
-                <div class="relative aspect-video rounded-lg overflow-hidden border border-zinc-700">
-                    <img src="${src}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/640x360/18181b/34d399?text=SS+${i+1}'">
-                    <button type="button" onclick="removeSS(${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">×</button>
-                </div>
-            `).join('');
-        }
-
-        // Navigasi Tab
-        window.switchTab = (tab) => {
-            ['catalog', 'profile', 'sell', 'dm'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.add('hidden');
-                const b = document.getElementById(`nav-${t}`);
-                if (b) { b.className = 'px-3.5 py-2 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition flex items-center gap-1.5'; }
-                const mb = document.getElementById(`m-nav-${t}`);
-                if (mb) { mb.className = 'flex flex-col items-center gap-0.5 py-1 px-2 text-zinc-400'; }
-            });
-            document.getElementById(`tab-${tab}`).classList.remove('hidden');
-            const ab = document.getElementById(`nav-${tab}`);
-            if (ab) ab.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-zinc-950 transition flex items-center gap-1.5';
-            const amb = document.getElementById(`m-nav-${tab}`);
-            if (amb) amb.className = 'flex flex-col items-center gap-0.5 py-1 px-2 text-emerald-400 font-bold';
-            if (tab === 'dm') renderDM();
-            refreshIcons();
-        };
-
-        window.setPostMode = (mode) => {
-            postMode = mode;
-            const isSell = mode === 'SELL';
-            document.getElementById('mode-SELL').className = isSell
-                ? 'rounded-xl border border-emerald-500 bg-emerald-500/10 py-3 px-4 text-xs font-bold text-emerald-400 transition'
-                : 'rounded-xl border border-zinc-800 bg-zinc-950 py-3 px-4 text-xs font-bold text-zinc-400 transition';
-            document.getElementById('mode-SHOWCASE').className = !isSell
-                ? 'rounded-xl border border-purple-500 bg-purple-500/10 py-3 px-4 text-xs font-bold text-purple-300 transition'
-                : 'rounded-xl border border-zinc-800 bg-zinc-950 py-3 px-4 text-xs font-bold text-zinc-400 transition';
-            document.getElementById('price-field-wrap').classList.toggle('hidden', !isSell);
-            document.getElementById('fee-box').classList.toggle('hidden', !isSell);
-            document.getElementById('vault-box').classList.toggle('hidden', !isSell);
-        };
-
-        // Filter Katalog
-        window.setTypeFilter = (type) => {
-            currentTypeFilter = type;
-            ['ALL', 'SELL', 'SHOWCASE'].forEach(t => {
-                document.getElementById(`ftype-${t}`).className = t === type
-                    ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-zinc-950 transition flex-shrink-0'
-                    : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white transition flex-shrink-0';
-            });
-            renderCatalog();
-        };
-
-        function renderGameFilters() {
-            document.getElementById('game-filters').innerHTML = GAMES.map(g => `
-                <button onclick="window.setGameFilter('${g}')" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${currentGameFilter === g ? 'bg-zinc-100 text-zinc-950 border-white' : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'}">
-                    ${g === 'ALL' ? 'Semua Game' : g}
-                </button>
-            `).join('');
-        }
-        window.setGameFilter = (g) => { currentGameFilter = g; renderGameFilters(); renderCatalog(); };
-
-        // Render Katalog
-        window.renderCatalog = () => {
-            const q = (document.getElementById('search-input').value || '').toLowerCase();
-            let list = allListings.filter(item => {
-                if (currentTypeFilter !== 'ALL' && item.type !== currentTypeFilter) return false;
-                if (currentGameFilter !== 'ALL' && item.game !== currentGameFilter) return false;
-                if (q) {
-                    const prof = allProfiles.find(p => p.uid === item.ownerId);
-                    const handle = (prof?.username || '').toLowerCase();
-                    return item.title.toLowerCase().includes(q) || item.game.toLowerCase().includes(q) || handle.includes(q);
-                }
-                return true;
-            });
-            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-            const grid = document.getElementById('catalog-grid');
-            if (list.length === 0) {
-                grid.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-zinc-800 p-12 text-center text-xs text-zinc-500">Belum ada postingan yang cocok. Klik <strong>+ Posting</strong> untuk membuat postingan pertama!</div>`;
-                return;
-            }
-            grid.innerHTML = list.map(item => cardHTML(item)).join('');
-            refreshIcons();
-        };
-
-        function cardHTML(item) {
-            const prof = allProfiles.find(p => p.uid === item.ownerId);
-            const handle = prof ? '@' + prof.username : '@member';
-            const isShowcase = item.type === 'SHOWCASE';
-            const img = item.screenshots?.[0] || makePresetSVG(item.game, 1, item.title);
-            return `
-                <div class="rounded-2xl border border-zinc-800 bg-zinc-900/60 overflow-hidden flex flex-col justify-between hover:border-emerald-500/40 transition group">
-                    <div>
-                        <div onclick="openDetail('${item.id}')" class="relative aspect-video bg-zinc-950 cursor-pointer overflow-hidden">
-                            <img src="${img}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/640x360/18181b/34d399?text=Angker+Vault'">
-                            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[10px] font-extrabold ${isShowcase ? 'bg-purple-600 text-white' : 'bg-emerald-500 text-zinc-950'}">
-                                ${isShowcase ? 'PAMER / SHOWCASE' : 'DIJUAL OTC'}
-                            </span>
-                            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-zinc-950/90 text-[10px] font-mono text-zinc-200">${item.screenshots?.length || 0} SS</span>
-                        </div>
-                        <div class="p-4 space-y-1.5">
-                            <div class="text-[11px] font-semibold text-emerald-400">${item.game}</div>
-                            <h3 onclick="openDetail('${item.id}')" class="font-bold text-sm text-white line-clamp-2 cursor-pointer group-hover:text-emerald-400 transition">${item.title}</h3>
-                            <p class="text-xs text-zinc-400 line-clamp-2">${item.description || ''}</p>
-                        </div>
-                    </div>
-                    <div class="px-4 pb-4 pt-3 border-t border-zinc-800 flex items-center justify-between gap-2">
-                        <button onclick="openUserProfile('${item.ownerId}')" class="text-xs font-bold text-zinc-300 hover:text-emerald-400 truncate">${handle}</button>
-                        ${isShowcase
-                            ? `<span class="text-xs font-bold text-purple-400">Not For Sale</span>`
-                            : `<strong class="font-mono text-sm text-emerald-400">${formatRp(item.price)}</strong>`}
-                    </div>
-                </div>
-            `;
-        }
-
-        // Profil Publik / Pribadi
-        window.openMyProfile = () => { if (currentUser) openUserProfile(currentUser.uid); };
-        window.openUserProfile = (uid) => {
-            viewingUserId = uid;
-            switchTab('profile');
-            renderProfileView();
-        };
-        window.switchProfileSubTab = (st) => {
-            profileSubTab = st;
-            document.getElementById('ptab-SHOWCASE').className = st === 'SHOWCASE'
-                ? 'px-4 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white transition'
-                : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300 transition';
-            document.getElementById('ptab-SELL').className = st === 'SELL'
-                ? 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-zinc-950 transition'
-                : 'px-4 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-300 transition';
-            renderProfileView();
-        };
-
-        function renderProfileView() {
-            const prof = allProfiles.find(p => p.uid === viewingUserId) || { uid: viewingUserId, displayName: 'Member Angker', username: 'member', bio: 'Belum ada bio.' };
-            const isMe = currentUser && viewingUserId === currentUser.uid;
-            document.getElementById('prof-avatar-box').textContent = (prof.displayName || 'A').charAt(0).toUpperCase();
-            document.getElementById('prof-displayname').textContent = prof.displayName;
-            document.getElementById('prof-handle').textContent = '@' + prof.username;
-            document.getElementById('prof-userid').textContent = 'UID: ' + prof.uid;
-            document.getElementById('prof-bio').textContent = prof.bio || 'Belum ada bio.';
-
-            const myShowcase = allListings.filter(l => l.ownerId === viewingUserId && l.type === 'SHOWCASE');
-            const mySell = allListings.filter(l => l.ownerId === viewingUserId && l.type === 'SELL');
-            document.getElementById('prof-count-showcase').textContent = myShowcase.length;
-            document.getElementById('prof-count-sell').textContent = mySell.length;
-
-            document.getElementById('prof-actions').innerHTML = isMe
-                ? `<button onclick="openProfileModal()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white">Edit Profil</button>
-                   <button onclick="switchTab('sell')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-zinc-950">+ Posting Baru</button>`
-                : `<button onclick="startDM('${viewingUserId}')" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-zinc-950">Chat Pemilik Profil</button>`;
-
-            const items = profileSubTab === 'SHOWCASE' ? myShowcase : mySell;
-            const grid = document.getElementById('profile-grid');
-            grid.innerHTML = items.length === 0
-                ? `<div class="col-span-full rounded-2xl border border-dashed border-zinc-800 p-10 text-center text-xs text-zinc-500">Belum ada item di tab ini.</div>`
-                : items.map(cardHTML).join('');
-            refreshIcons();
-        }
-
-        window.openProfileModal = () => {
-            if (!currentUser) return;
-            document.getElementById('modal-uid-label').textContent = 'User ID: ' + currentUser.uid;
-            document.getElementById('edit-displayname').value = myProfile?.displayName || '';
-            document.getElementById('edit-username').value = myProfile?.username || '';
-            document.getElementById('edit-bio').value = myProfile?.bio || '';
-            openModal('profile-modal');
-        };
-
-        window.handleSaveProfile = async (e) => {
-            e.preventDefault();
-            if (!currentUser) return;
-            const displayName = document.getElementById('edit-displayname').value.trim();
-            const username = document.getElementById('edit-username').value.trim().replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() || 'member';
-            const bio = document.getElementById('edit-bio').value.trim();
-            try {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', currentUser.uid), {
-                    uid: currentUser.uid, displayName, username, bio, updatedAt: Date.now()
-                }, { merge: true });
-                closeModal('profile-modal');
-                showToast('Profil Tersimpan', `Aktif sebagai @${username}`);
-            } catch (err) {
-                showToast('Gagal Menyimpan', err.message, 'error');
-            }
-        };
-
-        // Submit Postingan ke Firestore
-        window.handleSubmitPost = async (e) => {
-            e.preventDefault();
-            if (!currentUser) return showToast('Belum Login', 'Tunggu koneksi cloud siap.', 'error');
-            if (pendingSS.length === 0) fillPresetSS();
-
-            const btn = document.getElementById('submit-post-btn');
-            btn.disabled = true;
-            btn.textContent = 'Menyimpan ke Cloud...';
-
-            const game = document.getElementById('post-game').value;
-            const title = document.getElementById('post-title').value.trim();
-            const description = document.getElementById('post-desc').value.trim();
-            const price = postMode === 'SELL' ? Number(document.getElementById('post-price').value || 0) : 0;
-
-            try {
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'listings'), {
-                    ownerId: currentUser.uid,
-                    type: postMode,
-                    game,
-                    title,
-                    description,
-                    price,
-                    screenshots: pendingSS,
-                    hasVault: postMode === 'SELL' && Boolean(document.getElementById('vault-email').value.trim()),
-                    createdAt: Date.now()
-                });
-                e.target.reset();
-                pendingSS = [];
-                renderSSPreview();
-                updateFeeBox();
-                showToast('Berhasil Dipublikasikan!', 'Postingan dan screenshot sudah tayang di cloud.');
-                switchTab('catalog');
-            } catch (err) {
-                showToast('Gagal Publikasi', err.message, 'error');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Publikasikan ke Cloud Sekarang';
-            }
-        };
-
-        // Detail & 6 SS Modal
-        window.openDetail = (id) => {
-            const item = allListings.find(l => l.id === id);
-            if (!item) return;
-            detailItem = item;
-            detailIndex = 0;
-            const prof = allProfiles.find(p => p.uid === item.ownerId);
-            const isShowcase = item.type === 'SHOWCASE';
-
-            document.getElementById('detail-badges').innerHTML = `
-                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${isShowcase ? 'bg-purple-600 text-white' : 'bg-emerald-500 text-zinc-950'}">${isShowcase ? 'PAMER / SHOWCASE' : 'DIJUAL OTC'}</span>
-                <span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 text-[10px] font-bold">${item.game}</span>
-            `;
-            document.getElementById('detail-title').textContent = item.title;
-            document.getElementById('detail-price').textContent = isShowcase ? 'Koleksi Pribadi (Not For Sale)' : formatRp(item.price);
-            document.getElementById('detail-desc').textContent = item.description || '';
-            document.getElementById('detail-actions').innerHTML = `
-                <button onclick="closeModal('detail-modal'); openUserProfile('${item.ownerId}')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white">Lihat Profil Pemilik (${prof ? '@' + prof.username : 'Member'})</button>
-                ${currentUser && item.ownerId !== currentUser.uid ? `<button onclick="closeModal('detail-modal'); startDM('${item.ownerId}')" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-zinc-950">Chat Pemilik via DM</button>` : ''}
-            `;
-            updateDetailGallery();
-            openModal('detail-modal');
-        };
-
-        function updateDetailGallery() {
-            const shots = detailItem?.screenshots || [];
-            if (!shots.length) return;
-            document.getElementById('detail-main-img').src = shots[detailIndex];
-            document.getElementById('detail-counter').textContent = `${detailIndex + 1} / ${shots.length}`;
-            document.getElementById('detail-thumbs').innerHTML = shots.map((src, i) => `
-                <button type="button" onclick="window.setDetailIndex(${i})" class="aspect-video rounded overflow-hidden border-2 ${i === detailIndex ? 'border-emerald-400' : 'border-zinc-800 opacity-60'}">
-                    <img src="${src}" class="w-full h-full object-cover">
-                </button>
-            `).join('');
-        }
-        window.setDetailIndex = (i) => { detailIndex = i; updateDetailGallery(); };
-        window.slideDetail = (dir) => {
-            const len = detailItem?.screenshots?.length || 1;
-            detailIndex = (detailIndex + dir + len) % len;
-            updateDetailGallery();
-        };
-
-        // Direct Message Real-Time
-        window.startDM = (uid) => {
-            activeDMUserId = uid;
-            switchTab('dm');
-        };
-
-        window.renderDM = () => {
-            const others = allProfiles.filter(p => !currentUser || p.uid !== currentUser.uid);
-            const listEl = document.getElementById('dm-users-list');
-            if (others.length === 0) {
-                listEl.innerHTML = `<div class="p-4 text-xs text-zinc-500">Belum ada pengguna lain yang menyimpan profil.</div>`;
-            } else {
-                listEl.innerHTML = others.map(p => `
-                    <button onclick="window.selectDMUser('${p.uid}')" class="w-full p-3.5 text-left hover:bg-zinc-800/60 transition flex items-center gap-2.5 ${activeDMUserId === p.uid ? 'bg-sky-500/10 border-l-2 border-sky-400' : ''}">
-                        <div class="w-8 h-8 rounded-full bg-zinc-800 text-emerald-400 font-bold text-xs flex items-center justify-center flex-shrink-0">${(p.displayName || 'M')[0].toUpperCase()}</div>
-                        <div class="truncate"><div class="text-xs font-bold text-white truncate">${p.displayName}</div><div class="text-[10px] font-mono text-zinc-400">@${p.username}</div></div>
+            ${state.profiles.length > 0 ? `
+              <div class="pt-4 border-t border-[#1f2b24] space-y-2">
+                <div class="text-[11px] font-semibold text-gray-400">Atau masuk cepat sebagai akun yang sudah ada:</div>
+                <div class="flex flex-wrap gap-2">
+                  ${state.profiles.slice(0, 5).map(p => `
+                    <button onclick="loginAs('${p.id}')" class="px-3 py-1.5 rounded-lg bg-[#090d0b] border border-[#1f2b24] hover:border-emerald-500/50 text-xs text-gray-200 transition">
+                      @${escapeHTML(p.username)}
                     </button>
-                `).join('');
-            }
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        return;
+      }
 
-            const msgBox = document.getElementById('dm-messages');
-            const header = document.getElementById('dm-header');
-            if (!activeDMUserId || !currentUser) {
-                msgBox.innerHTML = `<div class="text-center text-zinc-500 py-10">Pilih pengguna di sebelah kiri untuk membuka obrolan.</div>`;
-                return;
-            }
-            const target = allProfiles.find(p => p.uid === activeDMUserId);
-            header.innerHTML = `Obrolan dengan <strong class="text-white">${target ? target.displayName + ' (@' + target.username + ')' : activeDMUserId}</strong>`;
+      const u = state.currentUser;
+      const myOTC = state.listings.filter(l => l.user_id === u.id && l.listing_type === "otc");
+      const myShowcase = state.listings.filter(l => l.user_id === u.id && l.listing_type === "showcase");
 
-            const conv = allMessages
-                .filter(m => (m.senderId === currentUser.uid && m.receiverId === activeDMUserId) || (m.senderId === activeDMUserId && m.receiverId === currentUser.uid))
-                .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      container.innerHTML = `
+        <!-- Header Profil -->
+        <div class="rounded-2xl bg-[#0f1512] border border-[#1f2b24] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-extrabold text-emerald-400 text-2xl shrink-0">
+              ${escapeHTML((u.display_name || u.username).charAt(0).toUpperCase())}
+            </div>
+            <div class="space-y-1">
+              <h2 class="text-xl font-extrabold text-white">${escapeHTML(u.display_name || u.username)}</h2>
+              <div class="text-xs text-emerald-400 font-semibold">@${escapeHTML(u.username)}</div>
+              <p class="text-xs text-gray-400">${escapeHTML(u.bio || "Belum ada bio.")}</p>
+              <div class="flex flex-wrap gap-3 text-[11px] text-gray-300 pt-1">
+                ${u.contact_telegram ? `<span>TG: <strong class="text-white">${escapeHTML(u.contact_telegram)}</strong></span>` : ""}
+                ${u.contact_whatsapp ? `<span>WA: <strong class="text-white">${escapeHTML(u.contact_whatsapp)}</strong></span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="state.showEditProfile = !state.showEditProfile; renderProfileTab()" class="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition">
+              ${state.showEditProfile ? "Tutup Edit" : "Edit Profil"}
+            </button>
+            <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-[#090d0b] border border-[#1f2b24] text-gray-300 text-xs font-semibold hover:border-red-500/40 hover:text-red-400 transition">
+              Keluar
+            </button>
+          </div>
+        </div>
 
-            msgBox.innerHTML = conv.length === 0
-                ? `<div class="text-center text-zinc-500 py-10">Belum ada pesan. Sapa dulu yuk!</div>`
-                : conv.map(m => {
-                    const isMe = m.senderId === currentUser.uid;
-                    return `<div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}"><div class="px-3.5 py-2 rounded-2xl max-w-[80%] ${isMe ? 'bg-sky-500 text-zinc-950 font-medium' : 'bg-zinc-800 text-zinc-100'}">${m.content}</div></div>`;
-                }).join('');
-            msgBox.scrollTop = msgBox.scrollHeight;
+        <!-- Form Edit Profil (Collapsible) -->
+        ${state.showEditProfile ? `
+          <div class="rounded-2xl bg-[#0f1512] border border-emerald-500/40 p-5 space-y-4">
+            <h3 class="font-bold text-white text-sm">Edit Profil Saya</h3>
+            <form onsubmit="handleUpdateProfile(event)" class="space-y-3">
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Nama Tampilan</label>
+                  <input id="edit-display" type="text" value="${escapeHTML(u.display_name || "")}" class="w-full px-3.5 py-2 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Bio</label>
+                  <input id="edit-bio" type="text" value="${escapeHTML(u.bio || "")}" class="w-full px-3.5 py-2 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">Telegram</label>
+                  <input id="edit-tg" type="text" value="${escapeHTML(u.contact_telegram || "")}" class="w-full px-3.5 py-2 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-400 mb-1">WhatsApp</label>
+                  <input id="edit-wa" type="text" value="${escapeHTML(u.contact_whatsapp || "")}" class="w-full px-3.5 py-2 rounded-xl bg-[#090d0b] border border-[#1f2b24] focus:border-emerald-500 focus:outline-none text-sm text-white" />
+                </div>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#090d0b] font-bold text-xs transition">Simpan Perubahan Profil</button>
+            </form>
+          </div>
+        ` : ""}
+
+        <!-- Koleksi Pamer (Showcase) Saya + Form Tambah Showcase (HANYA DI PROFIL) -->
+        <div class="rounded-2xl bg-[#0f1512] border border-[#1f2b24] p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-white text-base">Koleksi Pamer (Showcase) Saya</h3>
+              <p class="text-xs text-gray-400">Upload akun pamer hanya dilakukan dari sini dan otomatis tampil di tab Pamer pada Etalase.</p>
+            </div>
+            <button onclick="state.showAddShowcase = !state.showAddShowcase; renderProfileTab()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#090d0b] text-xs font-bold whitespace-nowrap transition">
+              ${state.showAddShowcase ? "Tutup Form" : "+ Tambah Akun Pamer (Showcase)"}
+            </button>
+          </div>
+
+          ${state.showAddShowcase ? `
+            <form onsubmit="handleCreateShowcase(event)" class="rounded-xl bg-[#090d0b] border border-amber-400/30 p-4 space-y-3">
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-gray-300 mb-1">Judul Koleksi Pamer</label>
+                  <input id="sc-title" type="text" required placeholder="Contoh: Koleksi Skin Langka MLBB" class="w-full px-3 py-2 rounded-xl bg-[#0f1512] border border-[#1f2b24] focus:border-amber-400 focus:outline-none text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-300 mb-1">Game</label>
+                  <select id="sc-game" class="w-full px-3 py-2 rounded-xl bg-[#0f1512] border border-[#1f2b24] focus:border-amber-400 focus:outline-none text-sm text-white">
+                    <option value="MLBB">MLBB</option><option value="PUBG">PUBG</option><option value="FF">FF</option>
+                    <option value="GENSHIN">GENSHIN</option><option value="VALORANT">VALORANT</option>
+                    <option value="ROBLOX">ROBLOX</option><option value="EFOOTBALL">EFOOTBALL</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">Deskripsi</label>
+                <textarea id="sc-desc" rows="2" required placeholder="Ceritakan keunggulan akun koleksimu..." class="w-full px-3 py-2 rounded-xl bg-[#0f1512] border border-[#1f2b24] focus:border-amber-400 focus:outline-none text-sm text-white"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-gray-300 mb-1">Screenshot Showcase</label>
+                <input id="sc-image" type="file" accept="image/*" onchange="previewImage(this, 'sc-preview')" class="w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-400/20 file:text-amber-300 cursor-pointer" />
+                <div id="sc-preview" class="mt-2 hidden"><img src="" class="max-h-40 rounded-lg border border-[#1f2b24]" /></div>
+              </div>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#090d0b] font-bold text-xs transition">Simpan ke Koleksi Pamer</button>
+            </form>
+          ` : ""}
+
+          ${myShowcase.length === 0
+            ? `<div class="text-xs text-gray-500 py-4 text-center border border-dashed border-[#1f2b24] rounded-xl">Belum ada koleksi akun pamer.</div>`
+            : `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${myShowcase.map(item => `
+                  <div class="rounded-xl bg-[#090d0b] border border-[#1f2b24] overflow-hidden flex flex-col">
+                    <img src="${escapeHTML((item.screenshots && item.screenshots[0]) || "")}" class="w-full aspect-video object-cover" />
+                    <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-bold text-amber-400">${escapeHTML(item.game_name)} • SHOWCASE</span>
+                        <div class="text-xs font-bold text-white line-clamp-1">${escapeHTML(item.title)}</div>
+                      </div>
+                      <button onclick="deleteListing('${item.id}')" class="text-[11px] text-red-400 hover:text-red-300 font-semibold text-left">Hapus</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>`
+          }
+        </div>
+
+        <!-- Daftar Akun Dijual (OTC) Saya -->
+        <div class="rounded-2xl bg-[#0f1512] border border-[#1f2b24] p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-base">Akun Dijual (OTC) Saya</h3>
+            <button onclick="switchTab('posting')" class="text-xs font-bold text-emerald-400 hover:underline">+ Posting OTC Baru</button>
+          </div>
+          ${myOTC.length === 0
+            ? `<div class="text-xs text-gray-500 py-4 text-center border border-dashed border-[#1f2b24] rounded-xl">Belum ada akun OTC yang diposting.</div>`
+            : `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${myOTC.map(item => `
+                  <div class="rounded-xl bg-[#090d0b] border border-[#1f2b24] overflow-hidden flex flex-col">
+                    <img src="${escapeHTML((item.screenshots && item.screenshots[0]) || "")}" class="w-full aspect-video object-cover" />
+                    <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-bold text-emerald-400">${escapeHTML(item.game_name)} • ${formatRupiah(item.price)}</span>
+                        <div class="text-xs font-bold text-white line-clamp-1">${escapeHTML(item.title)}</div>
+                      </div>
+                      <button onclick="deleteListing('${item.id}')" class="text-[11px] text-red-400 hover:text-red-300 font-semibold text-left">Hapus</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const rawUsername = document.getElementById("auth-username").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      if (!rawUsername) return showToast("Username tidak valid!", "error");
+
+      let existing = state.profiles.find(p => p.username.toLowerCase() === rawUsername);
+      if (existing) {
+        state.currentUser = existing;
+      } else {
+        const newProfile = {
+          id: generateUUID(),
+          username: rawUsername,
+          display_name: document.getElementById("auth-display").value.trim() || rawUsername,
+          bio: document.getElementById("auth-bio").value.trim(),
+          contact_telegram: document.getElementById("auth-tg").value.trim(),
+          contact_whatsapp: document.getElementById("auth-wa").value.trim(),
+          avatar_url: ""
         };
-
-        window.selectDMUser = (uid) => { activeDMUserId = uid; renderDM(); };
-
-        window.handleSendDM = async (e) => {
-            e.preventDefault();
-            if (!currentUser || !activeDMUserId) return showToast('Pilih Tujuan', 'Pilih pengguna di daftar kiri terlebih dahulu.', 'error');
-            const inp = document.getElementById('dm-input');
-            const content = inp.value.trim();
-            if (!content) return;
-            inp.value = '';
-            try {
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), {
-                    senderId: currentUser.uid,
-                    receiverId: activeDMUserId,
-                    content,
-                    createdAt: Date.now()
-                });
-            } catch (err) {
-                showToast('Gagal Kirim Pesan', err.message, 'error');
-            }
-        };
-
-        // Inisialisasi Firebase Auth & Real-time Listeners
-        async function initCloud() {
-            renderGameFilters();
-            if (!firebaseConfig) {
-                document.getElementById('header-user-name').textContent = 'Offline Mode';
-                refreshIcons();
-                return;
-            }
-            app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-            } catch (err) {
-                showToast('Auth Error', err.message, 'error');
-            }
-
-            onAuthStateChanged(auth, async (user) => {
-                if (!user) return;
-                currentUser = user;
-                document.getElementById('cloud-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-
-                // Subscribe Profiles
-                onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'profiles')), (snap) => {
-                    allProfiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    myProfile = allProfiles.find(p => p.uid === currentUser.uid);
-                    if (!myProfile) {
-                        const shortId = currentUser.uid.slice(0, 5).toLowerCase();
-                        myProfile = { uid: currentUser.uid, displayName: 'Member ' + shortId, username: 'user_' + shortId, bio: 'Member Angker Vault OTC.' };
-                        setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', currentUser.uid), myProfile, { merge: true }).catch(() => {});
-                    }
-                    document.getElementById('header-user-name').textContent = '@' + myProfile.username;
-                    renderCatalog();
-                    if (!document.getElementById('tab-profile').classList.contains('hidden')) renderProfileView();
-                    if (!document.getElementById('tab-dm').classList.contains('hidden')) renderDM();
-                }, (err) => console.error('Profiles listener:', err));
-
-                // Subscribe Listings
-                onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'listings')), (snap) => {
-                    allListings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    renderCatalog();
-                    if (!document.getElementById('tab-profile').classList.contains('hidden')) renderProfileView();
-                }, (err) => console.error('Listings listener:', err));
-
-                // Subscribe Messages
-                onSnapshot(query(collection(db, 'artifacts', appId, 'public', 'data', 'messages')), (snap) => {
-                    allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    if (!document.getElementById('tab-dm').classList.contains('hidden')) renderDM();
-                }, (err) => console.error('Messages listener:', err));
-            });
+        if (IS_SUPABASE_READY && sb) {
+          const { error } = await sb.from("profiles").insert(newProfile);
+          if (error) return showToast("Gagal membuat profil: " + error.message, "error");
         }
+        state.profiles.unshift(newProfile);
+        state.currentUser = newProfile;
+        if (!IS_SUPABASE_READY) saveLocal();
+      }
+      localStorage.setItem(STORAGE_KEYS.session, state.currentUser.id);
+      showToast(`Selamat datang, ${state.currentUser.display_name}!`);
+      renderProfileTab();
+    }
 
-        window.onload = () => {
-            initCloud();
-            updateFeeBox();
-            refreshIcons();
-        };
-    </script>
+    function loginAs(userId) {
+      const user = state.profiles.find(p => p.id === userId);
+      if (!user) return;
+      state.currentUser = user;
+      localStorage.setItem(STORAGE_KEYS.session, user.id);
+      closeModal("status-modal");
+      showToast(`Masuk sebagai @${user.username}`);
+      renderProfileTab();
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      state.showEditProfile = false;
+      state.showAddShowcase = false;
+      localStorage.removeItem(STORAGE_KEYS.session);
+      showToast("Berhasil keluar dari akun.");
+      renderProfileTab();
+    }
+
+    async function handleUpdateProfile(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const updates = {
+        display_name: document.getElementById("edit-display").value.trim() || state.currentUser.username,
+        bio: document.getElementById("edit-bio").value.trim(),
+        contact_telegram: document.getElementById("edit-tg").value.trim(),
+        contact_whatsapp: document.getElementById("edit-wa").value.trim()
+      };
+      if (IS_SUPABASE_READY && sb) {
+        const { error } = await sb.from("profiles").update(updates).eq("id", state.currentUser.id);
+        if (error) return showToast("Gagal update profil: " + error.message, "error");
+      }
+      Object.assign(state.currentUser, updates);
+      const idx = state.profiles.findIndex(p => p.id === state.currentUser.id);
+      if (idx !== -1) state.profiles[idx] = { ...state.currentUser };
+      if (!IS_SUPABASE_READY) saveLocal();
+      state.showEditProfile = false;
+      showToast("Profil berhasil diperbarui!");
+      renderProfileTab();
+    }
+
+    async function handleCreateShowcase(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const title = document.getElementById("sc-title").value.trim();
+      const game = document.getElementById("sc-game").value;
+      const desc = document.getElementById("sc-desc").value.trim();
+      const imgUrl = await uploadScreenshotIfAny("sc-image", game + " Showcase");
+
+      const newItem = {
+        id: generateUUID(),
+        user_id: state.currentUser.id,
+        title,
+        game_name: game,
+        listing_type: "showcase",
+        price: 0,
+        description: desc,
+        screenshots: [imgUrl],
+        status: "active",
+        created_at: new Date().toISOString()
+      };
+
+      if (IS_SUPABASE_READY && sb) {
+        const { error } = await sb.from("listings").insert(newItem);
+        if (error) return showToast("Gagal menambah showcase: " + error.message, "error");
+      }
+      state.listings.unshift(newItem);
+      if (!IS_SUPABASE_READY) saveLocal();
+      state.showAddShowcase = false;
+      showToast("Akun Pamer (Showcase) ditambahkan ke profil & Etalase!");
+      renderProfileTab();
+    }
+
+    async function deleteListing(id) {
+      if (IS_SUPABASE_READY && sb) {
+        const { error } = await sb.from("listings").delete().eq("id", id);
+        if (error) return showToast("Gagal menghapus: " + error.message, "error");
+      }
+      state.listings = state.listings.filter(l => l.id !== id);
+      if (!IS_SUPABASE_READY) saveLocal();
+      showToast("Postingan dihapus.");
+      renderProfileTab();
+    }
+
+    function openPublicProfile(userId) {
+      const owner = getProfileById(userId);
+      const userListings = state.listings.filter(l => l.user_id === userId);
+      document.getElementById("public-profile-content").innerHTML = `
+        <div class="p-4 rounded-xl bg-[#090d0b] border border-[#1f2b24] flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-white">${escapeHTML(owner.display_name || owner.username)}</div>
+            <div class="text-xs text-emerald-400">@${escapeHTML(owner.username)}</div>
+            <p class="text-xs text-gray-400 mt-1">${escapeHTML(owner.bio || "")}</p>
+          </div>
+          <button onclick="closeModal('public-profile-modal'); startDM('${owner.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#090d0b] text-xs font-bold whitespace-nowrap">Kirim DM</button>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-gray-300">Postingan & Koleksi (${userListings.length})</div>
+          ${userListings.map(l => `
+            <div onclick="closeModal('public-profile-modal'); openListingModal('${l.id}')" class="p-2.5 rounded-xl bg-[#090d0b] border border-[#1f2b24] hover:border-emerald-500/40 cursor-pointer flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-white truncate">${escapeHTML(l.title)}</div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${l.listing_type === "otc" ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-400/15 text-amber-300"}">${l.listing_type === "otc" ? formatRupiah(l.price) : "Showcase"}</span>
+            </div>
+          `).join("") || `<p class="text-xs text-gray-500">Belum ada postingan.</p>`}
+        </div>
+      `;
+      openModal("public-profile-modal");
+    }
+
+    // =========================================================================
+    // 9. INBOX DM
+    // =========================================================================
+    function startDM(partnerId) {
+      if (!state.currentUser) {
+        showToast("Silakan login/buat profil dulu untuk mengirim DM.", "info");
+        switchTab("profil");
+        return;
+      }
+      if (partnerId === state.currentUser.id) {
+        showToast("Ini adalah akunmu sendiri.", "info");
+        return;
+      }
+      state.activeDmPartnerId = partnerId;
+      switchTab("dm");
+    }
+
+    function renderDMTab() {
+      const contactsEl = document.getElementById("dm-contacts");
+      const headerEl = document.getElementById("dm-header");
+      const messagesEl = document.getElementById("dm-messages");
+
+      if (!state.currentUser) {
+        contactsEl.innerHTML = `<div class="p-4 text-xs text-gray-400">Login terlebih dahulu di tab Profil.</div>`;
+        headerEl.innerHTML = `<span class="text-xs text-gray-400">Belum login</span>`;
+        messagesEl.innerHTML = `<div class="h-full flex items-center justify-center"><button onclick="switchTab('profil')" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#090d0b] text-xs font-bold">Login / Buat Profil</button></div>`;
+        return;
+      }
+
+      const others = state.profiles.filter(p => p.id !== state.currentUser.id);
+      if (!state.activeDmPartnerId && others.length > 0) state.activeDmPartnerId = others[0].id;
+
+      contactsEl.innerHTML = others.map(p => {
+        const active = p.id === state.activeDmPartnerId;
+        return `
+          <button onclick="state.activeDmPartnerId='${p.id}'; renderDMTab()" class="w-full p-3.5 text-left flex items-center gap-3 transition ${active ? "bg-emerald-500/10 border-l-2 border-emerald-400" : "hover:bg-white/5"}">
+            <div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">${escapeHTML((p.display_name || p.username).charAt(0).toUpperCase())}</div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHTML(p.display_name || p.username)}</div>
+              <div class="text-[11px] text-gray-400 truncate">@${escapeHTML(p.username)}</div>
+            </div>
+          </button>
+        `;
+      }).join("") || `<div class="p-4 text-xs text-gray-500">Belum ada pengguna lain.</div>`;
+
+      if (!state.activeDmPartnerId) return;
+      const partner = getProfileById(state.activeDmPartnerId);
+      headerEl.innerHTML = `
+        <div>
+          <div class="text-sm font-bold text-white">${escapeHTML(partner.display_name || partner.username)}</div>
+          <div class="text-[11px] text-emerald-400">@${escapeHTML(partner.username)}</div>
+        </div>
+      `;
+
+      const convo = state.messages.filter(m =>
+        (m.sender_id === state.currentUser.id && m.receiver_id === partner.id) ||
+        (m.sender_id === partner.id && m.receiver_id === state.currentUser.id)
+      );
+
+      messagesEl.innerHTML = convo.length === 0
+        ? `<div class="text-center text-xs text-gray-500 py-10">Belum ada pesan. Sapa duluan!</div>`
+        : convo.map(m => {
+            const mine = m.sender_id === state.currentUser.id;
+            return `
+              <div class="flex ${mine ? "justify-end" : "justify-start"}">
+                <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${
+                  mine ? "bg-emerald-500 text-[#090d0b] font-medium rounded-br-sm" : "bg-[#1f2b24] text-gray-100 rounded-bl-sm"
+                }">${escapeHTML(m.content)}</div>
+              </div>
+            `;
+          }).join("");
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function handleSendMessage(e) {
+      e.preventDefault();
+      if (!state.currentUser || !state.activeDmPartnerId) return;
+      const input = document.getElementById("dm-input");
+      const content = input.value.trim();
+      if (!content) return;
+
+      const msg = {
+        id: generateUUID(),
+        sender_id: state.currentUser.id,
+        receiver_id: state.activeDmPartnerId,
+        content,
+        created_at: new Date().toISOString()
+      };
+      if (IS_SUPABASE_READY && sb) {
+        const { error } = await sb.from("messages").insert(msg);
+        if (error) return showToast("Gagal mengirim pesan: " + error.message, "error");
+      }
+      state.messages.push(msg);
+      if (!IS_SUPABASE_READY) saveLocal();
+      input.value = "";
+      renderDMTab();
+    }
+
+    // =========================================================================
+    // 10. MODAL HELPERS
+    // =========================================================================
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function openStatusModal() {
+      const info = document.getElementById("status-modal-info");
+      const actions = document.getElementById("status-modal-actions");
+
+      info.innerHTML = IS_SUPABASE_READY
+        ? `<div class="text-emerald-400 font-bold">● Terhubung ke Supabase Cloud</div>
+           <div class="text-gray-400 break-all">URL: ${SUPABASE_URL}</div>`
+        : `<div class="text-amber-300 font-bold">● Offline Mode (Penyimpanan Lokal)</div>
+           <div class="text-gray-400">Isi konstanta <code class="text-emerald-400">SUPABASE_ANON_KEY</code> dengan kunci legacy <code class="text-white">eyJ...</code> di bagian atas &lt;script&gt; file HTML untuk mengaktifkan mode Online.</div>`;
+
+      actions.innerHTML = `
+        <button onclick="closeModal('status-modal'); switchTab('profil')" class="w-full py-2.5 rounded-xl bg-emerald-500 text-[#090d0b] font-bold text-xs hover:bg-emerald-400 transition">
+          ${state.currentUser ? `Buka Profil (@${escapeHTML(state.currentUser.username)})` : "Login / Buat Profil"}
+        </button>
+      `;
+      openModal("status-modal");
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP APLIKASI
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      updateStatusUI();
+      renderGameFilters();
+      setTypeFilter("all");
+      await loadData();
+      switchTab("etalase");
+    });
+  </script>
 </body>
 </html>
