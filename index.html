@@ -314,15 +314,14 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI SUPABASE (Ganti SUPABASE_ANON_KEY dengan kunci eyJ... asli)
+    // 1. KONFIGURASI SUPABASE (Terpasang langsung / Hardcoded)
     // =========================================================================
     const SUPABASE_URL = "https://nlegtlcugctmleyrdamm.supabase.co";
-    const SUPABASE_ANON_KEY = "PASTE_LEGACY_ANON_KEY_EYJ_DISINI";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5sZWd0bGN1Z2N0bWxleXJkYW1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NTA2NzMsImV4cCI6MjExMzAyNjY3M30.1m5VOTB08ppNPU7OUjCHZwpkMx8yog70UaMMDmTJE5A";
 
     const IS_SUPABASE_READY =
       SUPABASE_URL.startsWith("https://") &&
       SUPABASE_ANON_KEY &&
-      SUPABASE_ANON_KEY !== "PASTE_LEGACY_ANON_KEY_EYJ_DISINI" &&
       SUPABASE_ANON_KEY.startsWith("eyJ");
 
     const sb = IS_SUPABASE_READY ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
